@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment & Invoice System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">ระบบรับชำระเงิน</div>
+        <ul class="menu">
+            <li class="active">🧾 รับชำระเงิน</li>
+            <li>➕ เพิ่มบิลใหม่ (Invoice)</li>
+            <li>📊 รายงาน</li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <!-- ========================================== -->
+        <!-- 📄 หน้าที่ 1: รับชำระเงิน (หน้าจอเดิม) -->
+        <!-- ========================================== -->
+        <div id="pagePayment">
+            <!-- Top Toolbar -->
+            <div class="toolbar">
+                <div class="form-group">
+                    <label>พนักงานขาย (Sales):</label>
+                    <select id="salesSelect"><option>-- เลือกเซลล์ --</option></select>
+                </div>
+                <div class="form-group">
+                    <label>ลูกค้า (Customer):</label>
+                    <select id="customerSelect"><option>-- เลือกลูกค้า --</option></select>
+                </div>
+                <button class="btn btn-primary">🔍 ค้นหา</button>
+            </div>
+
+            <!-- Data Table Area -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>เลือก</th>
+                            <th>Doc. No.</th>
+                            <th>Due Date</th>
+                            <th>ยอดหนี้ (Balance)</th>
+                            <th>ยอดคงเหลือ</th>
+                            <th>สถานะ / สลิป</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- ข้อมูลจำลองเพื่อให้เห็นภาพ -->
+                        <tr>
+                            <td colspan="6" style="text-align:center;">กรุณาเลือกลูกค้าและกดค้นหา</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Action Area -->
+            <div class="action-panel">
+                <div class="payment-box">
+                    <label>ยอดเงินที่โอนมา:</label>
+                    <input type="number" id="payAmount" placeholder="0.00">
+                    
+                    <label style="margin-left: 20px;">แนบสลิป:</label>
+                    <input type="file" id="slipFile" accept="image/*">
+                </div>
+                <div>
+                    <button class="btn btn-success" id="btnSave">💾 บันทึกรับชำระ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 📄 หน้าที่ 2: เพิ่มบิลใหม่ (เพิ่มช่อง Ref. SO แล้ว) -->
+        <!-- ========================================== -->
+        <div id="pageNewInvoice" style="display: none; padding: 20px;">
+            <h2 style="margin-top: 0;">➕ สร้างบิลใหม่ (New Invoice)</h2>
+            <div style="background: white; padding: 20px; border: 1px solid #d2d6de; border-radius: 5px; max-width: 600px;">
+                
+                <div class="form-group" style="margin-bottom: 15px; display: block;">
+                    <label style="display: block; margin-bottom: 5px;">พนักงานขาย (Sales):</label>
+                    <input type="text" id="newSales" placeholder="เช่น Chanunrut" style="width: 100%; padding: 8px;">
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group" style="flex: 1; display: block;">
+                        <label style="display: block; margin-bottom: 5px;">รหัสลูกค้า:</label>
+                        <input type="text" id="newCusCode" placeholder="เช่น CT6001" style="width: 100%; padding: 8px;">
+                    </div>
+                    <div class="form-group" style="flex: 2; display: block;">
+                        <label style="display: block; margin-bottom: 5px;">ชื่อลูกค้า:</label>
+                        <input type="text" id="newCusName" placeholder="ชื่อบริษัท / ร้านค้า" style="width: 100%; padding: 8px;">
+                    </div>
+                </div>
+
+                <!-- 🌟 ช่อง เลขที่บิล, Ref. SO และ วันครบกำหนด 🌟 -->
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group" style="flex: 1; display: block;">
+                        <label style="display: block; margin-bottom: 5px;">เลขที่บิล (Doc No.):</label>
+                        <input type="text" id="newDocNo" placeholder="เช่น 126099999" style="width: 100%; padding: 8px;">
+                    </div>
+                    <div class="form-group" style="flex: 1; display: block;">
+                        <label style="display: block; margin-bottom: 5px;">อ้างอิง SO (Ref. SO):</label>
+                        <input type="text" id="newRefSO" placeholder="เว้นว่างได้" style="width: 100%; padding: 8px;">
+                    </div>
+                    <div class="form-group" style="flex: 1; display: block;">
+                        <label style="display: block; margin-bottom: 5px;">วันครบกำหนด:</label>
+                        <input type="text" id="newDueDate" placeholder="เช่น 31.12.26" style="width: 100%; padding: 8px;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px; display: block;">
+                    <label style="display: block; margin-bottom: 5px;">ยอดหนี้ (Balance Due):</label>
+                    <input type="number" id="newBalance" placeholder="0.00" style="width: 100%; padding: 8px;">
+                </div>
+
+                <button id="btnSaveNewInvoice" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 16px;">
+                    💾 บันทึกข้อมูลบิลใหม่
+                </button>
+            </div>
+        </div>
+
+<!-- ========================================== -->
+        <!-- 📄 หน้าที่ 3: รายงานสรุป (Dashboard) -->
+        <!-- ========================================== -->
+        <div id="pageReport" style="display: none; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin-top: 0;">📊 รายงานสรุปการรับชำระเงิน (Dashboard)</h2>
+                <button id="btnRefreshReport" class="btn btn-primary">🔄 โหลดข้อมูลล่าสุด</button>
+            </div>
+            
+            <!-- การ์ดสรุปยอด (Summary Cards) -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #3498db; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div style="color: #7f8c8d; font-size: 14px; font-weight: bold;">ยอดหนี้ทั้งหมด (ตั้งต้น)</div>
+                    <div id="repTotalBalance" style="color: #2c3e50; font-size: 24px; font-weight: bold; margin-top: 10px;">0.00</div>
+                </div>
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #2ecc71; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div style="color: #7f8c8d; font-size: 14px; font-weight: bold;">รับชำระแล้ว (Paid)</div>
+                    <div id="repTotalPaid" style="color: #2ecc71; font-size: 24px; font-weight: bold; margin-top: 10px;">0.00</div>
+                </div>
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #e67e22; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div style="color: #7f8c8d; font-size: 14px; font-weight: bold;">คงเหลือรอเก็บ</div>
+                    <div id="repTotalRemaining" style="color: #e67e22; font-size: 24px; font-weight: bold; margin-top: 10px;">0.00</div>
+                </div>
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; border-top: 4px solid #e74c3c; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div style="color: #7f8c8d; font-size: 14px; font-weight: bold;">บิลค้างชำระ</div>
+                    <div id="repUnpaidCount" style="color: #e74c3c; font-size: 24px; font-weight: bold; margin-top: 10px;">0 บิล</div>
+                </div>
+            </div>
+
+            <!-- ตารางจัดอันดับ (Leaderboards) -->
+            <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                <!-- 5 อันดับลูกค้าค้างสูงสุด -->
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; color: #2c3e50;">🏆 5 อันดับลูกค้า ยอดค้างสูงสุด</h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead><tr style="background: #f8f9fa;"><th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">ชื่อลูกค้า</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #eee;">ยอดค้าง (Remaining)</th></tr></thead>
+                        <tbody id="repTopDebtors"><tr><td colspan="2" style="text-align: center; padding: 10px;">ยังไม่มีข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+                <!-- ผลงานเซลล์ -->
+                <div style="flex: 1; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; color: #2c3e50;">👨‍💼 ยอดเก็บเงินแยกตามเซลล์</h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead><tr style="background: #f8f9fa;"><th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">พนักงานขาย</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #eee;">เก็บได้แล้ว (Paid)</th></tr></thead>
+                        <tbody id="repSalesPerf"><tr><td colspan="2" style="text-align: center; padding: 10px;">ยังไม่มีข้อมูล</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+			<!-- 🌟 เพิ่มใหม่: ตารางรายการรับชำระล่าสุด (Recent Transactions) -->
+            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; color: #2c3e50;">📝 รายการรับชำระเงินล่าสุด (10 รายการ)</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">วันที่จ่าย</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">Doc. No.</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">ลูกค้า</th>
+                            <th style="padding: 10px; text-align: right; border-bottom: 1px solid #eee;">ยอดจ่ายสะสม</th>
+                            <th style="padding: 10px; text-align: center; border-bottom: 1px solid #eee;">สลิป</th>
+                        </tr>
+                    </thead>
+                    <tbody id="repRecentTrans">
+                        <tr><td colspan="5" style="text-align: center; padding: 10px;">กำลังโหลดข้อมูล...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
