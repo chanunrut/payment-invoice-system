@@ -1,10 +1,8 @@
 // 1. URL ของ Web App
 const API_URL = "https://script.google.com/macros/s/AKfycbwW-Yp8JIhg6MSFF18RBOCbmBzPaTvu0ynPfq5Tyc0B15n8tZlmanEO30drQ4R9OT9LFA/exec"; 
 
-// 🌟 ตัวแปรเก็บข้อมูลลูกค้าไว้สำหรับทำ Auto-fill
 let globalCustomers = []; 
 
-// โหลดข้อมูลเมื่อเปิดหน้าเว็บ
 document.addEventListener("DOMContentLoaded", () => {
     fetchInitialData();
 });
@@ -18,7 +16,6 @@ const pageNewInvoice = document.getElementById('pageNewInvoice');
 const pageReport = document.getElementById('pageReport'); 
 
 if(menuItems.length >= 3) {
-    // 1. เมนู "รับชำระเงิน"
     menuItems[0].addEventListener('click', () => {
         menuItems.forEach(m => m.classList.remove('active'));
         menuItems[0].classList.add('active');
@@ -27,7 +24,6 @@ if(menuItems.length >= 3) {
         pageReport.style.display = 'none';
     });
 
-    // 2. เมนู "เพิ่มบิลใหม่"
     menuItems[1].addEventListener('click', () => {
         menuItems.forEach(m => m.classList.remove('active'));
         menuItems[1].classList.add('active');
@@ -36,27 +32,25 @@ if(menuItems.length >= 3) {
         pageReport.style.display = 'none';
     });
 
-    // 3. 🌟 เมนู "รายงาน"
     menuItems[2].addEventListener('click', () => {
         menuItems.forEach(m => m.classList.remove('active'));
         menuItems[2].classList.add('active');
         pagePayment.style.display = 'none';
         pageNewInvoice.style.display = 'none';
         pageReport.style.display = 'block';
-        
-        loadReportData(); // โหลดข้อมูลทันทีที่เปิดหน้า
+        loadReportData(); 
     });
 }
 
 // ==========================================
-// ดึงข้อมูลเซลล์และลูกค้า (อัปเดตเก็บค่าไว้ทำ Auto-fill)
+// 🌟 ดึงข้อมูลและระบบ Filter ลูกค้าตามเซลล์
 // ==========================================
 function fetchInitialData() {
     const salesSelect = document.getElementById('salesSelect');
-    const customerSelect = document.getElementById('customerSelect');
+    const newSales = document.getElementById('newSales');
 
     salesSelect.innerHTML = '<option>กำลังโหลด...</option>';
-    customerSelect.innerHTML = '<option>กำลังโหลด...</option>';
+    newSales.innerHTML = '<option>กำลังโหลด...</option>';
 
     fetch(API_URL + "?action=getInitialData")
         .then(response => response.json())
@@ -64,19 +58,39 @@ function fetchInitialData() {
             if(result.status === 'success') {
                 globalCustomers = result.customers; 
 
+                // ใส่รายชื่อเซลล์
                 salesSelect.innerHTML = '<option value="">-- เลือกเซลล์ --</option>';
+                newSales.innerHTML = '<option value="">-- เลือกเซลล์ --</option>';
                 result.sales.forEach(sale => {
                     salesSelect.innerHTML += `<option value="${sale}">${sale}</option>`;
+                    newSales.innerHTML += `<option value="${sale}">${sale}</option>`;
                 });
 
-                customerSelect.innerHTML = '<option value="">-- เลือกลูกค้า --</option>';
-                result.customers.forEach(cus => {
-                    customerSelect.innerHTML += `<option value="${cus.code}">[${cus.code}] ${cus.name}</option>`;
-                });
+                // วาดรายชื่อลูกค้าทั้งหมดตอนเริ่มเกม
+                renderCustomerDropdown(''); 
             }
         })
         .catch(error => console.error('Error:', error));
 }
+
+// 🌟 ฟังก์ชันวาด Dropdown ลูกค้า (กรองตามชื่อเซลล์)
+function renderCustomerDropdown(filterSalesName) {
+    const customerSelect = document.getElementById('customerSelect');
+    customerSelect.innerHTML = '<option value="">-- เลือกลูกค้า --</option>';
+    
+    globalCustomers.forEach(cus => {
+        // ถ้าไม่ได้เลือกเซลล์ (ดูทั้งหมด) หรือ เซลล์ตรงกับที่เลือก ถึงจะแสดงลูกค้าคนนั้น
+        if (!filterSalesName || cus.saleName === filterSalesName) {
+            customerSelect.innerHTML += `<option value="${cus.code}">[${cus.code}] ${cus.name}</option>`;
+        }
+    });
+}
+
+// 🌟 ดักจับเมื่อเปลี่ยนชื่อเซลล์ ให้กรองลูกค้าทันที
+document.getElementById('salesSelect').addEventListener('change', (e) => {
+    const selectedSales = e.target.value;
+    renderCustomerDropdown(selectedSales);
+});
 
 // ==========================================
 // ระบบค้นหาบิล
@@ -158,6 +172,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
     const customerSelect = document.getElementById('customerSelect');
     const cusCode = customerSelect.value;
     const payAmountInput = document.getElementById('payAmount');
+    const payRemarkInput = document.getElementById('payRemark'); // 🌟
     const payAmount = parseFloat(payAmountInput.value);
     const slipFile = document.getElementById('slipFile').files[0];
 
@@ -183,6 +198,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
             action: 'savePayment',
             cusCode: cusCode,
             payAmount: payAmount,
+            remark: payRemarkInput.value, // 🌟 ส่งหมายเหตุไปเซิร์ฟเวอร์
             invoices: selectedInvoices,
             fileData: base64Data,
             fileName: slipFile.name,
@@ -200,6 +216,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
             if (result.status === 'success') {
                 alert("✅ บันทึกรับชำระและอัปโหลดสลิปเรียบร้อยแล้ว!");
                 payAmountInput.value = '';
+                payRemarkInput.value = ''; // 🌟 ล้างช่องหมายเหตุ
                 document.getElementById('slipFile').value = '';
                 document.querySelector('.toolbar .btn-primary').click();
             } else {
@@ -217,7 +234,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
 });
 
 // ==========================================
-// 🌟 ระบบ Auto-fill (ดึงข้อมูลอัตโนมัติ) 🌟
+// 🌟 ระบบ Auto-fill (ดึงข้อมูลอัตโนมัติหน้าบิลใหม่)
 // ==========================================
 document.getElementById('newCusCode').addEventListener('input', function() {
     let typedCode = this.value.trim().toUpperCase(); 
@@ -227,7 +244,7 @@ document.getElementById('newCusCode').addEventListener('input', function() {
     
     if (found) {
         document.getElementById('newCusName').value = found.name;
-        document.getElementById('newSales').value = found.saleName || '';
+        document.getElementById('newSales').value = found.saleName || ''; // 🌟
     } else {
         document.getElementById('newCusName').value = '';
     }
@@ -287,10 +304,9 @@ document.getElementById('btnSaveNewInvoice').addEventListener('click', () => {
 });
 
 // ==========================================
-// 🌟 ระบบรายงาน (Report Dashboard) 🌟
+// 🌟 ระบบรายงาน (Report Dashboard)
 // ==========================================
 
-// ฟังก์ชันจัดรูปแบบตัวเลข (ใส่ลูกน้ำ 2 ตำแหน่ง)
 function formatMoney(amount) {
     return Number(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
@@ -307,13 +323,11 @@ function loadReportData() {
             btnRefresh.disabled = false;
 
             if (result.status === 'success') {
-                // 1. ใส่ตัวเลข Summary
                 document.getElementById('repTotalBalance').innerText = formatMoney(result.summary.balance);
                 document.getElementById('repTotalPaid').innerText = formatMoney(result.summary.paid);
                 document.getElementById('repTotalRemaining').innerText = formatMoney(result.summary.remaining);
                 document.getElementById('repUnpaidCount').innerText = result.summary.unpaidCount + " บิล";
 
-                // 2. ตาราง Top Debtors
                 let debtorsHTML = '';
                 if (result.topDebtors.length === 0) {
                     debtorsHTML = '<tr><td colspan="2" style="text-align: center; padding: 10px;">ไม่มีลูกหนี้ค้างชำระ 🎉</td></tr>';
@@ -327,7 +341,6 @@ function loadReportData() {
                 }
                 document.getElementById('repTopDebtors').innerHTML = debtorsHTML;
 
-                // 3. ตาราง Sales Performance
                 let salesHTML = '';
                 result.salesPerformance.forEach(s => {
                     salesHTML += `<tr>
@@ -337,10 +350,9 @@ function loadReportData() {
                 });
                 document.getElementById('repSalesPerf').innerHTML = salesHTML;
 
-                // 4. ตารางรายการรับชำระล่าสุด
                 let recentHTML = '';
                 if (!result.recentTransactions || result.recentTransactions.length === 0) {
-                    recentHTML = '<tr><td colspan="5" style="text-align: center; padding: 10px;">ยังไม่มีประวัติการรับชำระเงินในระบบ</td></tr>';
+                    recentHTML = '<tr><td colspan="6" style="text-align: center; padding: 10px;">ยังไม่มีประวัติการรับชำระเงินในระบบ</td></tr>';
                 } else {
                     result.recentTransactions.forEach(t => {
                         let slipBtn = t.slipLink ? `<a href="${t.slipLink}" target="_blank" style="color: #007bff; text-decoration: underline; font-weight: bold;">ดูสลิป 📝</a>` : '-';
@@ -349,6 +361,7 @@ function loadReportData() {
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.dateStr}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.docNo}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.customer}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee; color: #7f8c8d;">${t.remark}</td> <!-- 🌟 -->
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #2ecc71; font-weight: bold;">${formatMoney(t.paidAmount)}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${slipBtn}</td>
                         </tr>`;
@@ -365,5 +378,4 @@ function loadReportData() {
         });
 }
 
-// ผูกปุ่ม Refresh ให้ทำงาน
 document.getElementById('btnRefreshReport').addEventListener('click', loadReportData);
