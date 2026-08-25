@@ -48,9 +48,11 @@ if(menuItems.length >= 3) {
 function fetchInitialData() {
     const salesSelect = document.getElementById('salesSelect');
     const newSales = document.getElementById('newSales');
+    const filterExportSales = document.getElementById('filterExportSales'); // 🌟
 
     salesSelect.innerHTML = '<option>กำลังโหลด...</option>';
     newSales.innerHTML = '<option>กำลังโหลด...</option>';
+    filterExportSales.innerHTML = '<option>กำลังโหลด...</option>';
 
     fetch(API_URL + "?action=getInitialData")
         .then(response => response.json())
@@ -58,39 +60,45 @@ function fetchInitialData() {
             if(result.status === 'success') {
                 globalCustomers = result.customers; 
 
-                // ใส่รายชื่อเซลล์
                 salesSelect.innerHTML = '<option value="">-- เลือกเซลล์ --</option>';
                 newSales.innerHTML = '<option value="">-- เลือกเซลล์ --</option>';
+                filterExportSales.innerHTML = '<option value="">-- ทั้งหมด --</option>';
+                
                 result.sales.forEach(sale => {
                     salesSelect.innerHTML += `<option value="${sale}">${sale}</option>`;
                     newSales.innerHTML += `<option value="${sale}">${sale}</option>`;
+                    filterExportSales.innerHTML += `<option value="${sale}">${sale}</option>`;
                 });
 
-                // วาดรายชื่อลูกค้าทั้งหมดตอนเริ่มเกม
                 renderCustomerDropdown(''); 
+                renderExportCustomerDropdown(''); // 🌟 วาดลูกค้าในช่อง Export
             }
         })
         .catch(error => console.error('Error:', error));
 }
 
-// 🌟 ฟังก์ชันวาด Dropdown ลูกค้า (กรองตามชื่อเซลล์)
 function renderCustomerDropdown(filterSalesName) {
     const customerSelect = document.getElementById('customerSelect');
     customerSelect.innerHTML = '<option value="">-- เลือกลูกค้า --</option>';
-    
     globalCustomers.forEach(cus => {
-        // ถ้าไม่ได้เลือกเซลล์ (ดูทั้งหมด) หรือ เซลล์ตรงกับที่เลือก ถึงจะแสดงลูกค้าคนนั้น
         if (!filterSalesName || cus.saleName === filterSalesName) {
             customerSelect.innerHTML += `<option value="${cus.code}">[${cus.code}] ${cus.name}</option>`;
         }
     });
 }
 
-// 🌟 ดักจับเมื่อเปลี่ยนชื่อเซลล์ ให้กรองลูกค้าทันที
-document.getElementById('salesSelect').addEventListener('change', (e) => {
-    const selectedSales = e.target.value;
-    renderCustomerDropdown(selectedSales);
-});
+function renderExportCustomerDropdown(filterSalesName) {
+    const filterCus = document.getElementById('filterExportCustomer');
+    filterCus.innerHTML = '<option value="">-- ทั้งหมด --</option>';
+    globalCustomers.forEach(cus => {
+        if (!filterSalesName || cus.saleName === filterSalesName) {
+            filterCus.innerHTML += `<option value="${cus.code}">[${cus.code}] ${cus.name}</option>`;
+        }
+    });
+}
+
+document.getElementById('salesSelect').addEventListener('change', (e) => renderCustomerDropdown(e.target.value));
+document.getElementById('filterExportSales').addEventListener('change', (e) => renderExportCustomerDropdown(e.target.value));
 
 // ==========================================
 // ระบบค้นหาบิล
@@ -172,7 +180,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
     const customerSelect = document.getElementById('customerSelect');
     const cusCode = customerSelect.value;
     const payAmountInput = document.getElementById('payAmount');
-    const payRemarkInput = document.getElementById('payRemark'); // 🌟
+    const payRemarkInput = document.getElementById('payRemark'); 
     const payAmount = parseFloat(payAmountInput.value);
     const slipFile = document.getElementById('slipFile').files[0];
 
@@ -198,7 +206,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
             action: 'savePayment',
             cusCode: cusCode,
             payAmount: payAmount,
-            remark: payRemarkInput.value, // 🌟 ส่งหมายเหตุไปเซิร์ฟเวอร์
+            remark: payRemarkInput.value, 
             invoices: selectedInvoices,
             fileData: base64Data,
             fileName: slipFile.name,
@@ -216,7 +224,7 @@ document.getElementById('btnSave').addEventListener('click', () => {
             if (result.status === 'success') {
                 alert("✅ บันทึกรับชำระและอัปโหลดสลิปเรียบร้อยแล้ว!");
                 payAmountInput.value = '';
-                payRemarkInput.value = ''; // 🌟 ล้างช่องหมายเหตุ
+                payRemarkInput.value = ''; 
                 document.getElementById('slipFile').value = '';
                 document.querySelector('.toolbar .btn-primary').click();
             } else {
@@ -244,7 +252,7 @@ document.getElementById('newCusCode').addEventListener('input', function() {
     
     if (found) {
         document.getElementById('newCusName').value = found.name;
-        document.getElementById('newSales').value = found.saleName || ''; // 🌟
+        document.getElementById('newSales').value = found.saleName || ''; 
     } else {
         document.getElementById('newCusName').value = '';
     }
@@ -361,7 +369,7 @@ function loadReportData() {
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.dateStr}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.docNo}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.customer}</td>
-                            <td style="padding: 10px; border-bottom: 1px solid #eee; color: #7f8c8d;">${t.remark}</td> <!-- 🌟 -->
+                            <td style="padding: 10px; border-bottom: 1px solid #eee; color: #7f8c8d;">${t.remark}</td> 
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #2ecc71; font-weight: bold;">${formatMoney(t.paidAmount)}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${slipBtn}</td>
                         </tr>`;
@@ -379,3 +387,70 @@ function loadReportData() {
 }
 
 document.getElementById('btnRefreshReport').addEventListener('click', loadReportData);
+
+// ==========================================
+// 🌟 ระบบดาวน์โหลด Excel
+// ==========================================
+document.getElementById('btnExportExcel').addEventListener('click', () => {
+    const sales = document.getElementById('filterExportSales').value;
+    const cusCode = document.getElementById('filterExportCustomer').value;
+    const startDate = document.getElementById('filterExportStartDate').value;
+    const endDate = document.getElementById('filterExportEndDate').value;
+    
+    const btn = document.getElementById('btnExportExcel');
+    const oldText = btn.innerHTML;
+    btn.innerHTML = "⏳ กำลังเตรียมไฟล์...";
+    btn.disabled = true;
+    
+    let url = `${API_URL}?action=getExportData&sales=${encodeURIComponent(sales)}&cusCode=${encodeURIComponent(cusCode)}&startDate=${startDate}&endDate=${endDate}`;
+    
+    fetch(url)
+        .then(res => res.json())
+        .then(result => {
+            btn.innerHTML = oldText;
+            btn.disabled = false;
+            
+            if(result.status === 'success') {
+                if(result.data.length === 0) {
+                    return alert("❌ ไม่มีข้อมูลที่ตรงกับเงื่อนไขที่คุณเลือกครับ");
+                }
+                
+                // เตรียมหัวตาราง
+                let wsData = [
+                    ["วันที่จ่าย", "Doc. No.", "รหัสลูกค้า", "ชื่อลูกค้า", "เซลล์", "ยอดหนี้", "ยอดรับชำระ", "คงเหลือ", "สถานะ", "หมายเหตุ", "สลิป"]
+                ];
+                
+                // นำข้อมูลยัดใส่แถว (ใส่ลิงก์สลิปแบบคลิกได้)
+                result.data.forEach(item => {
+                    let row = [
+                        item.dateStr, item.docNo, item.cusCode, item.cusName, item.sales,
+                        item.balance, item.paid, item.remaining, item.status, item.remark,
+                        item.slipLink ? { t: 's', v: 'ดูสลิป', l: { Target: item.slipLink } } : '-'
+                    ];
+                    wsData.push(row);
+                });
+                
+                // สร้างไฟล์ Excel
+                let ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // ขยายความกว้างคอลัมน์อัตโนมัติ
+                ws['!cols'] = [
+                    {wch: 15}, {wch: 15}, {wch: 10}, {wch: 25}, {wch: 15}, 
+                    {wch: 12}, {wch: 12}, {wch: 12}, {wch: 15}, {wch: 20}, {wch: 10}
+                ];
+                
+                let wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Payment_Report");
+                
+                // ตั้งชื่อไฟล์ตามเวลา
+                let fileName = `Report_${new Date().getTime()}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            btn.innerHTML = oldText;
+            btn.disabled = false;
+            alert("❌ เกิดข้อผิดพลาดในการดาวน์โหลดข้อมูล");
+        });
+});
