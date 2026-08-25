@@ -40,39 +40,37 @@ th { background-color: #f8f9fa; text-align: left; position: sticky; top: 0; }
 /* 📱 รองรับหน้าจอมือถือและแท็บเล็ต (Responsive Design) */
 /* ========================================= */
 @media screen and (max-width: 768px) {
-    /* 1. ปรับโครงสร้างหลักให้เรียงจากบนลงล่าง แทนซ้ายไปขวา */
+    /* 1. ปรับโครงสร้างหลัก */
     body { flex-direction: column; overflow-y: auto; height: auto; }
     
-    /* 2. ปรับเมนูด้านซ้ายให้กลายเป็นเมนูแนวนอนด้านบน (เหมือนแอปมือถือ) */
+    /* 2. เมนูด้านซ้าย */
     .sidebar { width: 100%; }
-    .logo { display: none; } /* ซ่อนโลโก้ประหยัดพื้นที่ */
+    .logo { display: none; } 
     .menu { display: flex; width: 100%; justify-content: space-around; overflow-x: auto; }
     .menu li { padding: 10px 5px; font-size: 12px; text-align: center; border-bottom: 3px solid transparent; border-left: none; flex-shrink: 0; }
     .menu li:hover, .menu li.active { border-left: none; border-bottom: 3px solid #3498db; background-color: #34495e; }
     
-    /* 3. ปรับพื้นที่ทำงานหลัก */
+    /* 3. พื้นที่ทำงานหลัก */
     .main-content { overflow-y: visible; padding-bottom: 20px; }
     
-    /* 4. ปรับ Toolbar ค้นหา และช่องกรอกเงิน ให้เรียงแนวตั้ง */
-    .toolbar, .action-panel { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
-    .toolbar .form-group { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 5px; }
+    /* 4. ปรับ Toolbar และช่องตัวกรองทั้งหมดให้เรียงแนวตั้ง จิ้มง่ายขึ้น */
+    .toolbar, .action-panel { flex-direction: column; align-items: stretch !important; gap: 10px; text-align: left; }
+    .toolbar .form-group { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 5px; width: 100%; }
+    .toolbar .btn { margin-left: 0 !important; width: 100%; margin-top: 10px; } /* ขยายปุ่มให้เต็มจอ */
     .payment-box { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 10px; }
     .payment-box label { margin-left: 0 !important; }
     
-    /* 5. ป้องกันตารางล้นจอ (ให้ใช้นิ้วปัดเลื่อนซ้ายขวาได้) */
+    /* 5. ป้องกันตารางล้นจอ */
     .table-container { overflow-x: auto; padding: 10px; }
-    #pageReport table { white-space: nowrap; } /* ไม่ให้ข้อความในตารางรายงานบีบจนบรรทัดซ้อนกัน */
+    #pageReport table { white-space: nowrap; } 
     
-    /* 6. ปรับหน้า "สร้างบิลใหม่" และ "รายงาน" ให้กล่องต่างๆ เรียงซ้อนกันแนวตั้ง */
-    /* กล่องคู่ (รหัสลูกค้า/ชื่อ, เลขบิล/SO) */
+    /* 6. จัดกล่องบิลใหม่ และ การ์ดสรุปยอด ให้เรียงแนวตั้งอัตโนมัติ */
     div[style*="display: flex; gap: 15px"] { flex-direction: column; gap: 10px !important; }
     
-    /* การ์ดสรุปยอด 4 ใบใน Dashboard */
-    #pageReport > div:nth-child(2) { flex-direction: column; gap: 10px; }
+    /* 7. จัดตาราง Top 5 และ ผลงานเซลล์ ให้เรียงแนวตั้งอัตโนมัติ */
+    div[style*="display: flex; gap: 20px"] { flex-direction: column; gap: 20px !important; }
     
-    /* ตาราง Top 5 และ ผลงานเซลล์ */
-    #pageReport > div:nth-child(3) { flex-direction: column; gap: 20px; }
-    
-    /* ทำให้กล่องในหน้า Report เลื่อนซ้ายขวาได้ถ้าล้น */
-    #pageReport > div { overflow-x: auto; }
+    /* 8. ปลดล็อคบั๊กที่ไปทับ Dropdown (ทำให้กดเลือกเซลล์ไม่ได้) */
+    #pageReport > div { overflow-x: visible; overflow-y: visible; } 
+    #pageReport > div:nth-child(4), #pageReport > div:nth-child(5) { overflow-x: auto; } /* ให้เลื่อนซ้ายขวาได้เฉพาะส่วนตาราง */
 }
