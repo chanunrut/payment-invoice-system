@@ -50,11 +50,12 @@
                             <th>ยอดหนี้ (Balance)</th>
                             <th>ยอดคงเหลือ</th>
                             <th>สถานะ / สลิป</th>
+                            <th>หมายเหตุบิล</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td colspan="6" style="text-align:center;">กรุณาเลือกลูกค้าและกดค้นหา</td>
+                            <td colspan="7" style="text-align:center;">กรุณาเลือกลูกค้าและกดค้นหา</td>
                         </tr>
                     </tbody>
                 </table>
@@ -121,6 +122,11 @@
                 <div class="form-group" style="margin-bottom: 20px; display: block;">
                     <label style="display: block; margin-bottom: 5px;">ยอดหนี้ (Balance Due):</label>
                     <input type="number" id="newBalance" placeholder="0.00" style="width: 100%; padding: 8px;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px; display: block;">
+                    <label style="display: block; margin-bottom: 5px;">หมายเหตุ / โน้ต (Remark):</label>
+                    <input type="text" id="newInvoiceRemark" placeholder="เช่น วางบิลแล้ว, รอหัก ณ ที่จ่าย" style="width: 100%; padding: 8px;">
                 </div>
 
                 <button id="btnSaveNewInvoice" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 16px;">
@@ -203,9 +209,9 @@
                             <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">วันที่จ่าย</th>
                             <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">Doc. No.</th>
                             <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">ลูกค้า</th>
-                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">หมายเหตุ</th>
                             <th style="padding: 10px; text-align: right; border-bottom: 1px solid #eee;">ยอดจ่ายสะสม</th>
                             <th style="padding: 10px; text-align: center; border-bottom: 1px solid #eee;">สลิป</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #eee;">หมายเหตุ</th>
                         </tr>
                     </thead>
                     <tbody id="repRecentTrans">
