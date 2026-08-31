@@ -48,7 +48,7 @@ if(menuItems.length >= 3) {
 function fetchInitialData() {
     const salesSelect = document.getElementById('salesSelect');
     const newSales = document.getElementById('newSales');
-    const filterExportSales = document.getElementById('filterExportSales'); // 🌟
+    const filterExportSales = document.getElementById('filterExportSales');
 
     salesSelect.innerHTML = '<option>กำลังโหลด...</option>';
     newSales.innerHTML = '<option>กำลังโหลด...</option>';
@@ -71,7 +71,7 @@ function fetchInitialData() {
                 });
 
                 renderCustomerDropdown(''); 
-                renderExportCustomerDropdown(''); // 🌟 วาดลูกค้าในช่อง Export
+                renderExportCustomerDropdown(''); 
             }
         })
         .catch(error => console.error('Error:', error));
@@ -113,7 +113,7 @@ document.querySelector('.toolbar .btn-primary').addEventListener('click', () => 
     }
 
     const tbody = document.querySelector('table tbody');
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">กำลังค้นหาข้อมูล... ⏳</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">กำลังค้นหาข้อมูล... ⏳</td></tr>';
 
     fetch(API_URL + "?action=getInvoices&cusCode=" + cusCode)
         .then(response => response.json())
@@ -122,7 +122,7 @@ document.querySelector('.toolbar .btn-primary').addEventListener('click', () => 
                 tbody.innerHTML = ''; 
                 
                 if (result.data.length === 0) {
-                     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">ไม่พบข้อมูลบิลของลูกค้ารายนี้</td></tr>';
+                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูลบิลของลูกค้ารายนี้</td></tr>';
                      document.getElementById('payAmount').value = '';
                      return;
                 }
@@ -150,6 +150,7 @@ document.querySelector('.toolbar .btn-primary').addEventListener('click', () => 
                             <span style="${statusColor}">${inv.status}</span><br>
                             ${slipHTML}
                         </td>
+                        <td style="color: #7f8c8d; font-size: 12px;">${inv.invoiceRemark}</td>
                     </tr>`;
                     tbody.innerHTML += row;
                 });
@@ -169,7 +170,7 @@ document.querySelector('.toolbar .btn-primary').addEventListener('click', () => 
         })
         .catch(error => {
             console.error('Error:', error);
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:red;">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
         });
 });
 
@@ -269,6 +270,7 @@ document.getElementById('btnSaveNewInvoice').addEventListener('click', () => {
     const refSO = document.getElementById('newRefSO').value;
     const dueDate = document.getElementById('newDueDate').value;
     const balance = document.getElementById('newBalance').value;
+    const invoiceRemark = document.getElementById('newInvoiceRemark').value;
 
     if (!sales || !cusCode || !cusName || !docNo || !dueDate || !balance) {
         return alert("❌ กรุณากรอกข้อมูลให้ครบทุกช่อง (ช่องอ้างอิง SO เว้นว่างได้ครับ)");
@@ -288,7 +290,8 @@ document.getElementById('btnSaveNewInvoice').addEventListener('click', () => {
             docNo: docNo,
             refSO: refSO, 
             dueDate: dueDate,
-            balance: balance
+            balance: balance,
+            invoiceRemark: invoiceRemark
         })
     })
     .then(res => res.json())
@@ -300,6 +303,7 @@ document.getElementById('btnSaveNewInvoice').addEventListener('click', () => {
             document.getElementById('newDocNo').value = '';
             document.getElementById('newRefSO').value = '';
             document.getElementById('newBalance').value = '';
+            document.getElementById('newInvoiceRemark').value = '';
             fetchInitialData(); 
         }
     })
@@ -369,9 +373,9 @@ function loadReportData() {
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.dateStr}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.docNo}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee;">${t.customer}</td>
-                            <td style="padding: 10px; border-bottom: 1px solid #eee; color: #7f8c8d;">${t.remark}</td> 
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #2ecc71; font-weight: bold;">${formatMoney(t.paidAmount)}</td>
                             <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${slipBtn}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee; color: #7f8c8d;">${t.remark}</td> 
                         </tr>`;
                     });
                 }
@@ -417,10 +421,10 @@ document.getElementById('btnExportExcel').addEventListener('click', () => {
                 
                 // เตรียมหัวตาราง
                 let wsData = [
-                    ["วันที่จ่าย", "Doc. No.", "รหัสลูกค้า", "ชื่อลูกค้า", "เซลล์", "ยอดหนี้", "ยอดรับชำระ", "คงเหลือ", "สถานะ", "หมายเหตุ", "สลิป"]
+                    ["วันที่จ่าย", "Doc. No.", "รหัสลูกค้า", "ชื่อลูกค้า", "เซลล์", "ยอดหนี้", "ยอดรับชำระ", "คงเหลือ", "สถานะ", "หมายเหตุการจ่าย", "สลิป"]
                 ];
                 
-                // นำข้อมูลยัดใส่แถว (ใส่ลิงก์สลิปแบบคลิกได้)
+                // นำข้อมูลยัดใส่แถว
                 result.data.forEach(item => {
                     let row = [
                         item.dateStr, item.docNo, item.cusCode, item.cusName, item.sales,
@@ -430,10 +434,8 @@ document.getElementById('btnExportExcel').addEventListener('click', () => {
                     wsData.push(row);
                 });
                 
-                // สร้างไฟล์ Excel
                 let ws = XLSX.utils.aoa_to_sheet(wsData);
                 
-                // ขยายความกว้างคอลัมน์อัตโนมัติ
                 ws['!cols'] = [
                     {wch: 15}, {wch: 15}, {wch: 10}, {wch: 25}, {wch: 15}, 
                     {wch: 12}, {wch: 12}, {wch: 12}, {wch: 15}, {wch: 20}, {wch: 10}
@@ -442,7 +444,6 @@ document.getElementById('btnExportExcel').addEventListener('click', () => {
                 let wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "Payment_Report");
                 
-                // ตั้งชื่อไฟล์ตามเวลา
                 let fileName = `Report_${new Date().getTime()}.xlsx`;
                 XLSX.writeFile(wb, fileName);
             }
